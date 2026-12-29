@@ -4,6 +4,7 @@ import { H3Event } from 'h3';
 interface UpdateJobBody {
     name: string;
     number: string;
+    address?: string;
     active: boolean;
 }
 

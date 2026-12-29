@@ -26,6 +26,25 @@ const sendNotificationsToAllSubscribers = async (createdDayOrder: any) => {
     console.log('background work done');
 }
 
+const notifyDayOrderCreated = async (event: H3Event, createdDayOrder: any) => {
+    const config = useRuntimeConfig(event);
+    let notifyUrl = config.websocketNotifyUrl;
+
+    if (!notifyUrl && config.public.websocketUrl) {
+        const wsUrl = new URL(config.public.websocketUrl);
+        wsUrl.protocol = wsUrl.protocol === 'wss:' ? 'https:' : 'http:';
+        notifyUrl = `${wsUrl.origin}/day-orders/created`;
+    }
+
+    if (!notifyUrl) return;
+
+    try {
+        await $fetch(notifyUrl, { method: 'POST', body: createdDayOrder });
+    } catch (error) {
+        console.error('[websocket] Failed to broadcast day order created', error);
+    }
+};
+
 async function createDayOrder(event: H3Event) {
     const body: CreateDayOrderBody = await readBody(event);
     let createdDayOrder: any;
@@ -38,6 +57,7 @@ async function createDayOrder(event: H3Event) {
     if (!createdDayOrder) {
         createdDayOrder = await prisma.dayOrder.create({ data: body, include: { fitter: { select: { name: true } }, job: { select: { name: true, number: true } } } });
         if (createdDayOrder && createdByFitter) await sendNotificationsToAllSubscribers(createdDayOrder);
+        if (createdDayOrder) await notifyDayOrderCreated(event, createdDayOrder);
     }
 
     return {

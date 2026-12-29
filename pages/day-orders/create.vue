@@ -147,6 +147,7 @@ async function createDayOrder() {
         dayOrder.value.deliveryDateRequested = null;
         dayOrderItems.value = defaultDayOrderItems();
         toast.add({ title: 'Created Day Order Successfully' });
+        await navigateTo('/user/day-orders');
     } catch (error) {
         console.error(error);
         toast.add({ title: 'Failed to create day order', color: 'red' });

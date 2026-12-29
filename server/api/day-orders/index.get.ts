@@ -3,6 +3,21 @@ import { H3Event } from 'h3';
 import dayjs from 'dayjs';
 
 const dateFields = ['date', 'createdAt', 'deliveryDateRequested', 'shipmentDate'];
+const deliveredStatuses = ['Delivered', 'Pricing Completed (If applicable)'];
+const sortableFields = ['date', 'createdAt', 'deliveryDateRequested', 'shipmentDate', 'status', 'total', 'remarks'];
+const nullableSortFields = ['date', 'deliveryDateRequested', 'shipmentDate', 'total', 'remarks'];
+
+function buildOrderBy(query: Record<string, any>) {
+    const sortBy = String(query.sortBy ?? 'createdAt');
+    const sortOrder = query.sortOrder === 'asc' ? 'asc' : 'desc';
+
+    if (sortBy === 'job.name') return { job: { name: sortOrder } };
+    if (!sortableFields.includes(sortBy)) return { createdAt: 'desc' };
+
+    if (nullableSortFields.includes(sortBy)) return { [sortBy]: { sort: sortOrder, nulls: 'last' } } as any;
+
+    return { [sortBy]: sortOrder } as any;
+}
 
 function buildDateFilter(query: Record<string, any>) {
     const from = query.dateFrom ? dayjs(String(query.dateFrom)) : null;
@@ -46,29 +61,30 @@ function buildDateFilter(query: Record<string, any>) {
 
 async function getAllDayOrders(event: H3Event) {
     const query = getQuery(event);
-    let active;
-    let complete;
-
-    if (query.active === 'true') active = true;
-    if (query.active === 'false') active = false;
-    if (query.complete === 'true') complete = true;
-    if (query.complete === 'false') complete = false;
-
     const dateFilter = buildDateFilter(query);
+    const andFilters: any[] = [];
+
+    if (query.status) andFilters.push({ status: String(query.status) });
+
+    // Active day orders are not delivered yet; delivered day orders are inactive
+    if (query.active === 'true') andFilters.push({ status: { notIn: deliveredStatuses } });
+    if (query.active === 'false') andFilters.push({ status: { in: deliveredStatuses } });
+
+    // Fitter view: complete=true is strictly Delivered, complete=false is everything not delivered
+    if (query.complete === 'true') andFilters.push({ status: 'Delivered' });
+    if (query.complete === 'false') andFilters.push({ status: { notIn: deliveredStatuses } });
+
+    if (dateFilter) andFilters.push(dateFilter);
 
     // get all day orders
     const dayOrders = await prisma.dayOrder.findMany({
         where: {
             ...(query.fitter && { fitterId: Number(query.fitter) }),
-            ...(query.active && { job: { active: active } }),
             ...(query.job && { jobId: Number(query.job) }),
-            ...(query.status && { status: String(query.status) }),
-            ...(query.complete && complete && { status: { in: ['Delivered', 'Pricing Completed (If applicable)'] } }),
-            ...(query.complete && !complete && { status: { notIn: ['Delivered', 'Pricing Completed (If applicable)'] } }),
-            ...(dateFilter && { AND: [dateFilter] })
+            ...(andFilters.length > 0 && { AND: andFilters })
         },
         include: { items: true, job: true },
-        orderBy: { deliveryDateRequested: 'desc' }
+        orderBy: buildOrderBy(query)
     });
     return dayOrders;
 }

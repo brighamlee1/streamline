@@ -71,13 +71,30 @@ const props = defineProps({
     complete: {
         type: Boolean,
         required: true
+    },
+    sortBy: {
+        type: String,
+        default: 'createdAt'
+    },
+    sortOrder: {
+        type: String,
+        default: 'desc'
     }
 });
 
 const toast = useToast();
 const { user: currentUser } = useUser();
 
-const { data: dayOrders, pending } = useLazyFetch(`/api/day-orders`, { query: { fitter: currentUser.value?.id, complete: props.complete } });
+const query = computed(() => ({
+    fitter: currentUser.value?.id,
+    complete: props.complete,
+    sortBy: props.sortBy,
+    sortOrder: props.sortOrder
+}));
+
+const { data: dayOrders, pending, refresh } = useLazyFetch(`/api/day-orders`, { query });
+
+useWebSocket(() => refresh());
 
 async function updateDayOrder(value, key, id) {
     try {

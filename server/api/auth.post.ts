@@ -28,13 +28,15 @@ async function login(event: H3Event) {
         group: raw_user.group
     };
 
-    const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '16h' });
+    // Fitters only log in once and keep their token forever; other groups expire after 16 hours
+    const isFitter = raw_user.group === 'Fitter';
+    const token = isFitter ? jwt.sign(user, process.env.JWT_SECRET) : jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '16h' });
 
     setCookie(event, 'dayorders_user', JSON.stringify({ token, user }), {
         path: '/',
         secure: true,
         sameSite: 'lax',
-        expires: dayjs().add(16, 'hours').toDate()
+        expires: isFitter ? dayjs().add(100, 'years').toDate() : dayjs().add(16, 'hours').toDate()
     });
 
     return { statusCode: 200, token, user };

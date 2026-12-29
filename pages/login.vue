@@ -56,11 +56,12 @@ async function login() {
 
         if (response.statusCode !== 200) return toast.add({ title: response.message, color: 'red' });
 
+        const isFitter = response.user.group === 'Fitter';
         const cookie = useCookie("dayorders_user", {
             path: '/',
             secure: true,
             sameSite: 'lax',
-            expires: dayjs().add(16, 'hours').toDate()
+            expires: isFitter ? dayjs().add(100, 'years').toDate() : dayjs().add(16, 'hours').toDate()
         });
 
         cookie.value = JSON.stringify({ token: response.token, user: response.user });

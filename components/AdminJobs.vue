@@ -14,7 +14,7 @@
                     td: { color: 'text-black dark:text-gray-300' }
                 }"
                 :loading="jobsPending"
-                :rows="jobs"
+                :rows="pagedItems"
                 :columns="columns"
             >
                 <template #name-data="{ row }">
@@ -23,12 +23,26 @@
                         <div>{{ row.name }}</div>
                     </div>
                 </template>
+                <template #address-data="{ row }">
+                    <div>{{ row.address || '-' }}</div>
+                </template>
                 <template #actions-data="{ row }">
                     <UDropdown :items="actionItems(row)">
                         <UButton color="gray" variant="ghost" icon="i-heroicons-ellipsis-horizontal-20-solid" />
                     </UDropdown>
                 </template>
             </UTable>
+
+            <div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <div class="text-sm text-gray-600 dark:text-gray-400">Showing {{ rangeStart }}–{{ rangeEnd }} of {{ total }}</div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 text-sm">
+                        Per page
+                        <USelect v-model="perPage" :options="perPageOptions" color="red" size="sm" :ui="inputUi" />
+                    </div>
+                    <UPagination v-model="page" :total="total" :page-count="perPage" :max="7" />
+                </div>
+            </div>
         </div>
     </div>
 
@@ -41,6 +55,10 @@
             <div class="flex flex-col gap-1">
                 Number:
                 <UInput v-model="form.number" color="red" :ui="inputUi" />
+            </div>
+            <div class="flex flex-col gap-1">
+                Address:
+                <UInput v-model="form.address" color="red" :ui="inputUi" />
             </div>
 
             <UCheckbox class="mt-4" v-model="form.active" color="primary" label="Active?" />
@@ -66,9 +84,15 @@ const props = defineProps({
 const isModalOpen = ref(false);
 const isSaving = ref(false);
 const isEditingJob = ref(false);
-const form = ref({ name: null, number: null, active: true });
+const form = ref({ name: null, number: null, address: null, active: true });
 
 const { data: jobs, pending: jobsPending, refresh: refreshJobs } = useLazyFetch(`/api/jobs`, { query: { active: props.active } });
+
+const { page, perPage, perPageOptions, total, pagedItems, rangeStart, rangeEnd } = usePagination(
+    computed(() => jobs.value ?? []),
+    'jobs-per-page',
+    25
+);
 
 function newJob() {
     isModalOpen.value = true;
@@ -77,13 +101,13 @@ function newJob() {
 function editJob(job) {
     isModalOpen.value = true;
     isEditingJob.value = true;
-    form.value = { id: job.id, name: job.name, number: job.number, active: job.active };
+    form.value = { id: job.id, name: job.name, number: job.number, address: job.address, active: job.active };
 }
 
 function cancelCreatingJob() {
     isModalOpen.value = false;
     isEditingJob.value = false;
-    form.value = { name: null, number: null, active: true };
+    form.value = { name: null, number: null, address: null, active: true };
 }
 
 async function createJob() {
@@ -94,7 +118,7 @@ async function createJob() {
         isSaving.value = true;
         const response = await $fetch('/api/jobs', {
             method: 'POST',
-            body: { name: form.value.name, number: form.value.number, active: form.value.active }
+            body: { name: form.value.name, number: form.value.number, address: form.value.address || null, active: form.value.active }
         });
 
         if (response?.status !== 200) {
@@ -105,7 +129,7 @@ async function createJob() {
 
         isSaving.value = false;
         isModalOpen.value = false;
-        form.value = { name: null, number: null, active: true };
+        form.value = { name: null, number: null, address: null, active: true };
         toast.add({ title: 'Job created successfully', color: 'green' });
         refreshJobs();
     } catch (error) {
@@ -122,7 +146,7 @@ async function updateJob() {
         isSaving.value = true;
         const response = await $fetch(`/api/jobs/${form.value.id}`, {
             method: 'PATCH',
-            body: { name: form.value.name, number: form.value.number, active: form.value.active }
+            body: { name: form.value.name, number: form.value.number, address: form.value.address || null, active: form.value.active }
         });
 
         if (response?.status !== 200) {
@@ -134,7 +158,7 @@ async function updateJob() {
         isSaving.value = false;
         isEditingJob.value = false;
         isModalOpen.value = false;
-        form.value = { name: null, number: null, active: true };
+        form.value = { name: null, number: null, address: null, active: true };
         toast.add({ title: 'Job updated successfully', color: 'green' });
         await refreshJobs();
     } catch (error) {
@@ -185,6 +209,10 @@ const columns = [
     {
         key: 'number',
         label: 'Number'
+    },
+    {
+        key: 'address',
+        label: 'Address'
     },
     {
         key: 'actions',

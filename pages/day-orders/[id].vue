@@ -10,7 +10,10 @@
                 <div v-if="dayOrderPending || dayOrder" class="flex items-end gap-1 text-2xl font-bold">
                     Day Order
                     <div v-if="dayOrder?.id" class="font-normal text-gray-600 dark:text-gray-400">#{{ String(dayOrder?.id).padStart(4, '0') }}</div>
-                    <div v-if="dayOrder?.job?.number" class="text-lg font-normal text-gray-600 dark:text-gray-400">[ Job #{{ dayOrder.job.number }} ]</div>
+                    <div v-if="dayOrder?.job?.number || dayOrder?.job?.address" class="text-lg font-normal text-gray-600 dark:text-gray-400">
+                        <span v-if="dayOrder?.job?.number">[ Job #{{ dayOrder.job.number }} ]</span>
+                        <span v-if="dayOrder?.job?.address" class="ml-2">{{ dayOrder.job.address }}</span>
+                    </div>
                     <div v-if="!dayOrder" class="space-y-2">
                         <USkeleton class="h-3 w-[150px]" />
                         <USkeleton class="h-3 w-[150px]" />
@@ -245,11 +248,17 @@ const datePickerConfig = {
 
 const { data: dayOrder, pending: dayOrderPending, refresh: refreshDayOrder } = useLazyFetch(`/api/day-orders/${dayOrderId}`);
 
-const breadcrumbLinks = computed(() => [
-    { label: 'Dashboard', to: '/' },
-    { label: 'Admin', to: '/admin' },
-    { label: dayOrder.value?.id ? `Day Order #${String(dayOrder.value.id).padStart(4, '0')}` : 'Day Order' }
-]);
+const inactiveStatuses = ['Delivered', 'Pricing Completed (If applicable)'];
+
+const breadcrumbLinks = computed(() => {
+    const inactive = inactiveStatuses.includes(dayOrder.value?.status);
+    return [
+        { label: 'Dashboard', to: '/' },
+        { label: 'Admin', to: '/admin' },
+        { label: inactive ? 'Inactive Day Orders' : 'Active Day Orders', to: inactive ? '/reporting/day-orders/inactive' : '/reporting/day-orders/active' },
+        { label: dayOrder.value?.id ? `Day Order #${String(dayOrder.value.id).padStart(4, '0')}` : 'Day Order' }
+    ];
+});
 const { data: dayOrderItems, pending: dayOrderItemsPending, refresh: refreshDayOrderItems } = useLazyFetch(`/api/day-orders/${dayOrderId}/items`);
 const { data: jobs, pending: jobsPending } = await useLazyFetch('/api/jobs');
 const { data: fitters, pending: fittersPending } = await useLazyFetch('/api/users/fitters');

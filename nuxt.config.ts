@@ -22,7 +22,9 @@ export default defineNuxtConfig({
     colorMode: { preference: 'dark', classSuffix: '' },
     ssr: false,
     runtimeConfig: {
+        websocketNotifyUrl: process.env.WEBSOCKET_NOTIFY_URL || '',
         public: {
+            websocketUrl: process.env.NUXT_PUBLIC_WEBSOCKET_URL || process.env.WEBSOCKET_URL || '',
             firebaseConfig: {
                 apiKey: process.env.FIREBASE_API_KEY,
                 authDomain: process.env.FIREBASE_AUTH_DOMAIN,
