@@ -2,6 +2,8 @@
     <div v-if="currentUser?.group !== 'Admin'" class="text-xl font-medium">You do not have permission to view this page.</div>
 
     <div v-else>
+        <AppBreadcrumb class="mb-4" :links="[{ label: 'Dashboard', to: '/' }, { label: 'Admin', to: '/admin' }, { label: 'Users' }]" />
+
         <div class="flex justify-between">
             <div class="mb-6 text-2xl font-bold">Users</div>
 

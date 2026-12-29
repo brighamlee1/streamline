@@ -1,4 +1,6 @@
 <template>
+    <AppBreadcrumb class="mb-4" :links="[{ label: 'Dashboard', to: '/' }, { label: 'Settings' }]" />
+
     <div class="font-medium text-2xl mb-4">User Settings</div>
 
     <UCard v-if="currentUser?.group === 'Admin'" class="mb-4">

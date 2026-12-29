@@ -1,4 +1,6 @@
 <template>
+    <AppBreadcrumb class="mb-4" :links="[{ label: 'Dashboard' }]" />
+
     <div class="text-xl sm:text-2xl">
         Welcome back, <span class="font-bold">{{ currentUser?.name }}</span>
     </div>

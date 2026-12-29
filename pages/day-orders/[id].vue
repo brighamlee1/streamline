@@ -1,7 +1,8 @@
 <template>
     <div v-if="currentUser.group === 'Admin'">
-        <div class="mx-auto flex max-w-[1600px] justify-end">
-            <UButton class="mb-2" :variant="colorMode.preference === 'dark' ? 'soft' : 'outline'" @click="router.back()">Go Back</UButton>
+        <div class="mx-auto mb-2 flex max-w-[1600px] items-center justify-between gap-2">
+            <AppBreadcrumb :links="breadcrumbLinks" />
+            <UButton v-if="dayOrder" :variant="colorMode.preference === 'dark' ? 'soft' : 'outline'" icon="i-heroicons-printer" @click="navigateTo(`/day-orders/print/${dayOrderId}`)">Print / Save as PDF</UButton>
         </div>
 
         <div class="mx-auto min-h-full max-w-[1600px] rounded-lg bg-gray-300 p-5 dark:bg-gray-800">
@@ -227,7 +228,6 @@ import 'flatpickr/dist/flatpickr.css';
 
 const colorMode = useColorMode();
 const route = useRoute();
-const router = useRouter();
 const toast = useToast();
 const { user: currentUser } = useUser();
 
@@ -244,9 +244,26 @@ const datePickerConfig = {
 };
 
 const { data: dayOrder, pending: dayOrderPending, refresh: refreshDayOrder } = useLazyFetch(`/api/day-orders/${dayOrderId}`);
+
+const breadcrumbLinks = computed(() => [
+    { label: 'Dashboard', to: '/' },
+    { label: 'Admin', to: '/admin' },
+    { label: dayOrder.value?.id ? `Day Order #${String(dayOrder.value.id).padStart(4, '0')}` : 'Day Order' }
+]);
 const { data: dayOrderItems, pending: dayOrderItemsPending, refresh: refreshDayOrderItems } = useLazyFetch(`/api/day-orders/${dayOrderId}/items`);
 const { data: jobs, pending: jobsPending } = await useLazyFetch('/api/jobs');
 const { data: fitters, pending: fittersPending } = await useLazyFetch('/api/users/fitters');
+
+const fieldLabels = {
+    jobId: 'Job Name',
+    status: 'Status',
+    fitterId: 'Fitter',
+    deliveryDateRequested: 'Requested Delivery Date',
+    remarks: 'Remarks',
+    date: 'Date Issued',
+    notes: 'Fitter Notes',
+    shipmentDate: 'Date Shipped'
+};
 
 async function updateDayOrder(key) {
     const isValid = validateDayOrder(key);
@@ -262,7 +279,7 @@ async function updateDayOrder(key) {
         });
 
         initialDayOrder.value = null;
-        toast.add({ title: `Day order ${key} field updated!` });
+        toast.add({ title: `Day order ${fieldLabels[key] ?? key} updated!` });
         await refreshDayOrder();
     } catch (error) {
         console.error(error);

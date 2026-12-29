@@ -1,6 +1,6 @@
 <template>
     <div v-if="currentUser?.group === 'Admin'">
-        <UBreadcrumb class="mb-6" :links="breadcrumbLinks" :ui="{ active: 'dark:text-red-500' }" />
+        <AppBreadcrumb class="mb-6" :links="breadcrumbLinks" />
         <div class="flex flex-wrap gap-5">
             <div class="w-[400px] h-fit rounded-md bg-gray-200 p-2 dark:bg-gray-900">
                 <UVerticalNavigation :links="jobLinks" :ui="{ padding: 'py-2.5' }">
@@ -32,7 +32,7 @@
 <script setup>
 const { user: currentUser } = useUser();
 
-const breadcrumbLinks = [{ label: 'Admin', icon: 'i-heroicons-user-group', to: '/admin' }];
+const breadcrumbLinks = [{ label: 'Dashboard', to: '/' }, { label: 'Admin', icon: 'i-heroicons-user-group' }];
 
 const userLinks = [{ label: 'Users', icon: 'i-heroicons-users', to: '/admin/users' }];
 

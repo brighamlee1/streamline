@@ -1,9 +1,9 @@
 <template>
     <div>
-        <div class="sticky top-0 z-40 flex w-full items-center px-4 py-2 shadow-md dark:shadow-sm sm:px-6 bg-gray-300 dark:bg-gray-900">
+        <div class="sticky top-0 z-40 flex w-full items-center bg-gray-300 px-4 py-2 shadow-md dark:bg-gray-900 dark:shadow-sm sm:px-6">
             <div class="hidden w-full items-center justify-between sm:flex">
-                <img class="cursor-pointer" src="/favicon.ico" height="45" width="45" alt="Streamline" @click="navigateTo('/')" />
-                
+                <img class="cursor-pointer" src="/efp logo.webp" height="44" width="120" alt="Streamline" @click="navigateTo('/')" />
+
                 <div class="flex items-center gap-4">
                     <template v-for="link in navigationLinks">
                         <NuxtLink
@@ -41,7 +41,7 @@
                     </div>
                 </USlideover>
 
-                <img class="cursor-pointer" src="/favicon.ico" height="50" width="50" alt="Streamline" @click="navigateTo('/')" />
+                <img class="cursor-pointer" src="/efp logo.webp" height="50" width="50" alt="EFP" @click="navigateTo('/')" />
 
                 <div class="flex items-center gap-3">
                     <SunIcon v-if="colorMode.preference === 'dark'" class="h-8 w-8 cursor-pointer text-gray-100 hover:text-gray-400" @click="updateColorMode('light')" />
@@ -66,7 +66,7 @@
 import { SunIcon, MoonIcon } from '@heroicons/vue/24/solid/index.js';
 
 const { user: currentUser } = useUser();
-const userCookie = useCookie("dayorders_user");
+const userCookie = useCookie('dayorders_user');
 const colorMode = useColorMode();
 const isOpen = ref(false);
 

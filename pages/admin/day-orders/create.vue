@@ -1,8 +1,8 @@
 <template>
     <div v-if="currentUser?.group !== 'Admin'" class="text-xl font-medium">You do not have permission to view this page.</div>
     <div v-else class="pb-8">
-        <div class="mx-auto flex max-w-[1600px] justify-end">
-            <UButton class="mb-2" :variant="colorMode.preference === 'dark' ? 'soft' : 'outline'" @click="router.back()">Go Back</UButton>
+        <div class="mx-auto max-w-[1600px]">
+            <AppBreadcrumb class="mb-2" :links="[{ label: 'Dashboard', to: '/' }, { label: 'Admin', to: '/admin' }, { label: 'Create Day Order' }]" />
         </div>
 
         <div class="mx-auto min-h-full max-w-[1600px] rounded-lg bg-gray-300 p-5 dark:bg-gray-800">
@@ -147,7 +147,6 @@ import 'flatpickr/dist/flatpickr.css';
 
 const colorMode = useColorMode();
 const toast = useToast();
-const router = useRouter();
 const { user: currentUser } = useUser();
 
 const defaultDayOrderItem = () => {

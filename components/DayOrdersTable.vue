@@ -26,9 +26,14 @@
             <div>{{ row.total ? formatCurrency(row.total) : '-' }}</div>
         </template>
         <template #actions-data="{ row }">
-            <UTooltip text="Open Day Order">
-                <UButton icon="i-heroicons-clipboard-document-list" color="black" @click="navigateTo(`/day-orders/${row.id}`)" />
-            </UTooltip>
+            <div class="flex gap-1">
+                <UTooltip text="Open Day Order">
+                    <UButton icon="i-heroicons-clipboard-document-list" color="black" @click="navigateTo(`/day-orders/${row.id}`)" />
+                </UTooltip>
+                <UTooltip text="Print Day Order">
+                    <UButton icon="i-heroicons-printer" color="black" @click="navigateTo(`/day-orders/print/${row.id}`)" />
+                </UTooltip>
+            </div>
             <!-- <LazyDayOrderItemsModal :day-order-id="row.id" /> -->
         </template>
     </UTable>

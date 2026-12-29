@@ -1,7 +1,10 @@
 <template>
     <div v-if="currentUser?.group !== 'Admin'" class="text-xl font-medium">You do not have permission to view this page.</div>
 
-    <LazyAdminJobs v-else :active="true" />
+    <template v-else>
+        <AppBreadcrumb class="mb-4" :links="[{ label: 'Dashboard', to: '/' }, { label: 'Admin', to: '/admin' }, { label: 'Active Jobs' }]" />
+        <LazyAdminJobs :active="true" />
+    </template>
 </template>
 
 <script setup>
